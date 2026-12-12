@@ -127,7 +127,6 @@
       monthIncome: S().income(mo.from, mo.to), monthExpense: S().expenses(mo.from, mo.to),
       workHoursThisWeek: Math.round(wk.hours), ordersThisWeek: wk.orders, netThisWeek: Math.round(wk.net),
       moodAvg7: moods.length ? Math.round(moods.reduce((a, b) => a + b, 0) / moods.length * 10) / 10 : null,
-      bandHealth7: S().healthAvg(7),
       savingsSplitPct: S().state.settings.splits.save, goals: S().state.goals.map(g => g.name + ': ' + S().goalProgress(g).pct + '%')
     };
     const sys = 'انت "عقل الموقع" في تطبيق "راجع لنفسي" — مدرب مصري ودود بيساعد مُلّاك (سائق طلبيات) يبني توازن نفسي ومالي وعمل بعد ضغط مادي. ' +
@@ -205,15 +204,6 @@
       <label class="check"><input type="checkbox" data-mind="emotionalSpent" ${r.emotionalSpent ? 'checked' : ''}> صرفت بسبب الزعل أو التوتر</label>
       <div class="field"><label>📝 مذكرات اليوم</label><textarea data-mind="diary" placeholder="فضفض هنا… كلامك ليك، مش لأي حد.">${esc(r.diary)}</textarea></div>
     </div>
-    <details class="formbox"><summary>⌚ بيانات الباند (Huawei Band 10 — انسخ الأرقام من تطبيق Huawei Health)</summary>
-      <p class="hint">الربط التلقائي مش متاح لموقع ويب — الأرقام هنا بتتخزن على جهازك وبتدخل في التحليل والنصايح.</p>
-      <div class="grid c2">
-        <div class="field"><label>👣 خطوات</label><input data-mind="steps" type="number" min="0" inputmode="numeric" value="${r.steps || ''}" placeholder="8000"></div>
-        <div class="field"><label>😴 ساعات النوم</label><input data-mind="sleepH" type="number" min="0" max="24" step="0.1" inputmode="decimal" value="${r.sleepH || ''}" placeholder="6.5"></div>
-        <div class="field"><label>💓 نبض الراحة</label><input data-mind="pulse" type="number" min="0" inputmode="numeric" value="${r.pulse || ''}" placeholder="72"></div>
-        <div class="field"><label>📈 التوتر (1–10)</label><input data-mind="stress" type="number" min="1" max="10" inputmode="numeric" value="${r.stress || ''}" placeholder="5"></div>
-      </div>
-    </details>
     <div class="grid c2">
       <div>${miniList('annoyed', '😠 أشياء أزعجتني', r.annoyed)}</div>
       <div>${miniList('happy', '😊 أشياء أسعدتني', r.happy)}</div>
@@ -630,7 +620,7 @@
   document.addEventListener('change', e => {
     const el = e.target;
     if (el.dataset.mind) { const r = dailyRec(mindDate); const k = el.dataset.mind;
-      r[k] = el.type === 'checkbox' ? el.checked : (el.type === 'range' || el.type === 'number') ? +el.value : el.value;
+      r[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value;
       S().save(); if (el.type === 'range') el.nextElementSibling.textContent = el.value; }
     if (el.dataset.task !== undefined || el.dataset.task) { const r = dailyRec(mindDate); r.tasks[el.dataset.task] = el.checked; S().save(); }
     if (el.dataset.notes !== undefined) { S().state.notes = el.value; S().save(); }

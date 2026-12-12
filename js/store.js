@@ -418,11 +418,6 @@
     if (!goals.length) out.push({ level: 'info', icon: '🎯', title: 'مفيش هدف محدد', text: 'هدف واحد صغير بقيمة واضحة بيتحول من رغبة لطريق — ابدأ باصغر مبلغ ممكن توصل له.' });
     if (!out.length) out.push({ level: 'good', icon: '🌿', title: 'الوضع متزن', text: 'أرقامك مستقرة. قاعدة اليوم: سجّل وواصل — لا تعدّل حاجة شغالة.' });
 
-    // إشارات الباند (خطوات/نوم/نبض/توتر)
-    const hv = healthAvg(3);
-    if (hv && hv.stress >= 7) out.push({ level: 'warn', icon: '💓', title: 'التوتر عالي في بيانات الباند', text: 'متوسط توتر آخر ' + hv.days + ' أيام: ' + hv.stress + '/10. قبل أي صرف زيادة أو ساعات إضافية، وقف دقيقتين.' });
-    else if (hv && hv.sleepH > 0 && hv.sleepH < 6) out.push({ level: 'warn', icon: '😴', title: 'نومك أقل من 6 ساعات', text: 'متوسط نومك ' + hv.sleepH + ' ساعات. النوم القليل بيخلي أي قرار مالي أو مهني أصعب — نام الأول.' });
-
     // نصيحة على مزاج الشخص (من أسئلة البداية)
     const p = state.profile;
     if (p) {
@@ -446,22 +441,6 @@
     return out.sort((a, b) => rank[a.level] - rank[b.level]).slice(0, 6);
   }
 
-  /* ---------- بيانات الباند (تُدخل يدويًا من Huawei Health) ---------- */
-  function healthAvg(days) {
-    const keys = ['steps', 'sleepH', 'pulse', 'stress'];
-    let n = 0; const sum = { steps: 0, sleepH: 0, pulse: 0, stress: 0 };
-    for (let i = 0; i < days; i++) {
-      const r = state.daily[addDays(today(), -i)]; if (!r) continue;
-      let any = false;
-      keys.forEach(k => { const v = num(r[k]); if (v > 0) { sum[k] += v; any = true; } });
-      if (any) n++;
-    }
-    if (!n) return null;
-    const out = { days: n };
-    keys.forEach(k => { out[k] = Math.round(sum[k] / n * 10) / 10; });
-    return out;
-  }
-
   /* ---------- تحليل الشخصية (أسئلة البداية) ---------- */
   const PROFILE_FOCUS = { money: 'الفلوس والديون', work: 'الشغل والإرهاق', mind: 'المزاج والنفسية', start: 'البداية والتنظيم' };
   const PROFILE_PATTERN = { spend: 'بتصرف لما تضيق', silent: 'بتسكت وتتجاهل', talk: 'بتتكلم وتطلب مساعدة', rest: 'بترتاح بالجسم (نوم/مشي)' };
@@ -483,7 +462,7 @@
     iso, today, addDays, daysBetween, weekRange, monthRange, uid, num, defaults,
     save, replaceAll, resetAll,
     addTx, delTx, txInRange, income, expenses, savedBetween, spentByCat, spentInGroup,
-    available, wallet, todayMoney, dailyAllowance, deriveProfile, healthAvg, addIncome, depositSaving, goalSaved,
+    available, wallet, todayMoney, dailyAllowance, deriveProfile, addIncome, depositSaving, goalSaved,
     workNet, saveWork, delWork, workInRange, workTotals, workStreak, planStreak,
     goalProgress, goalsOverall, challengeProgress, startChallenge, stopChallenge, retryChallenge,
     projection, alerts, checkPin, setPin, clearPin, exportJSON, importJSON
