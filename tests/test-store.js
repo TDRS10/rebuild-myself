@@ -227,4 +227,14 @@ ok('deriveProfile: إجابات البداية بتوجّه النصايح', () 
   assert.ok(Store.advise().some(x => x.title === "على مزاجك"), "نصيحة مخصصة ظهرت");
   Store.state.profile = null;
 });
+
+// 21) بيانات الباند
+ok('healthAvg: متوسط خطوات ونوم وتوتر', () => {
+  eq(Store.healthAvg(3), null, "مفيش بيانات");
+  Store.state.daily[T] = Store.state.daily[T] || {};
+  Store.state.daily[T].steps = 8000; Store.state.daily[T].sleepH = 6; Store.state.daily[T].stress = 8;
+  const h = Store.healthAvg(3);
+  assert.ok(h && h.days === 1 && h.steps === 8000, "متوسط صحيح");
+  assert.ok(Store.advise().some(x => x.icon === "💓" || x.icon === "😴"), "تحذير صحة ظهر");
+});
 console.log('\nنجحت ' + pass + ' مجموعة اختبارات — المتاح: ' + Store.available() + '، المحفظة: ' + Store.wallet());
